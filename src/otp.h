@@ -1,6 +1,19 @@
 /* otp.h - OTP Demo public interfaces.
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026-2027 MarchBeta2087
+ * SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  * One-Time Pad file encryption DEMO. See README before using:
  * the key file is plaintext-equivalent and must be used exactly once.
@@ -83,14 +96,18 @@ int otp_paths_same(const char *a, const char *b);
  * the path exists). */
 int otp_normalize(const char *path, char *out, size_t outsz);
 
-/* "<target>.<pid>.otp-tmp" in the same directory as target. */
+/* "<target>.<pid>.<seq>.otp-tmp" in the same directory as target. */
 int otp_make_tmp_path(const char *target, char *out, size_t outsz);
 
-/* Exclusive create for staging output. secret=1 forces 0600 on POSIX. */
+/* Exclusive create for staging output. secret=1 forces 0600 on POSIX;
+ * on Windows it applies an owner-only DACL best effort (warns on
+ * filesystems without ACL support). */
 FILE *otp_create_excl(const char *path, int secret);
 
-/* Rename tmp over target (removing target first when overwrite!=0).
- * Refuses (EX_OUTPUT) when target exists and overwrite==0. */
+/* Atomic publish: POSIX rename()/link() (+unlink of staging on success),
+ * Windows MoveFileExA. Never removes target before staging is movable,
+ * so failure cannot destroy a pre-existing file. Refuses (EX_OUTPUT)
+ * when target exists and overwrite==0. */
 int otp_commit_tmp(const char *tmp, const char *target, int overwrite);
 
 void otp_unlink_quiet(const char *path);

@@ -1,11 +1,25 @@
 /* otp.c - streaming OTP encrypt/decrypt core.
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026-2027 MarchBeta2087
+ * SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  * Design notes:
  *  - FR-19/FR-20: binary mode, fixed-block streaming, bounded memory.
- *  - FR-07/FR-12: outputs staged to "<target>.<pid>.otp-tmp" then renamed;
- *    existing targets are refused unless overwrite is explicitly requested.
+ *  - FR-07/FR-12: outputs staged to "<target>.<pid>.<seq>.otp-tmp" then
+ *    atomically published; existing targets are refused unless overwrite
+ *    is explicitly requested.
  *  - FR-16/FR-23: any failure removes staged temps and never leaves a
  *    half-written key/cipher pair behind.
  *  - FR-27: diagnostics mention paths only, never file contents.
@@ -44,6 +58,10 @@ int otp_parse_size(const char *text, size_t *out)
     if (text == NULL || out == NULL || *text == '\0') {
         return -1;
     }
+    /* Strict decimal: no sign, no leading whitespace, no base prefix. */
+    if (*text < '0' || *text > '9') {
+        return -1;
+    }
     errno = 0;
     acc = strtoull(text, &end, 10);
     if (errno == ERANGE || end == text || *end != '\0') {
@@ -64,6 +82,18 @@ static int refuse_if_exists(const char *path, int overwrite)
             fprintf(stderr,
                     "otp-demo: output already exists (use --force to "
                     "replace): %s\n",
+                    path);
+            return EX_OUTPUT;
+        }
+        /* overwrite replaces regular files only. If the target is a
+         * directory/device we must refuse BEFORE staging: committing a
+         * staged temp onto it can fail after an earlier temp already
+         * destroyed an existing sibling output (pair-consistency
+         * unlink), so a late failure could lose user data. */
+        if (otp_file_size(path, NULL) != EX_OK) {
+            fprintf(stderr,
+                    "otp-demo: output target exists but is not a regular "
+                    "file: %s\n",
                     path);
             return EX_OUTPUT;
         }
@@ -102,8 +132,9 @@ int otp_encrypt_file(const char *plain_path, const char *key_path,
                         "be three different files\n");
         return EX_OUTPUT;
     }
-    if (!otp_file_exists(plain_path)) {
-        fprintf(stderr, "otp-demo: plaintext file not found: %s\n",
+    if (otp_file_size(plain_path, NULL) != EX_OK) {
+        fprintf(stderr, "otp-demo: plaintext file is missing or not a "
+                        "regular file: %s\n",
                 plain_path);
         return EX_INPUT;
     }
@@ -344,6 +375,15 @@ int otp_decrypt_file(const char *cipher_path, const char *key_path,
             goto done;
         }
         total += (long long)n;
+    }
+    /* The stat sizes were taken before reading; a file truncated (or
+     * grown) underneath us must not produce a silently short output. */
+    if (total != sc || total != sk) {
+        fprintf(stderr, "otp-demo: cipher/key changed while decrypting "
+                        "(expected %lld bytes, processed %lld); refusing\n",
+                sc, total);
+        rc = EX_IO;
+        goto done;
     }
 
     if (fclose(fp) != 0) {

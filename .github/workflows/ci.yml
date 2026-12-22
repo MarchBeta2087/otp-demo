@@ -1,26 +1,34 @@
 # .github/workflows/ci.yml - OTP Demo continuous integration
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026-2027 MarchBeta2087
+# SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
 #
 # Push / pull_request: build + unit + e2e on:
-#   ubuntu (gcc, clang) and windows (MSVC).
+#   ubuntu (gcc, clang), windows (MSVC), macOS (clang), plus a MinGW-w64
+#   cross-compile leg (README claims "MinGW-w64 tested") and an
+#   ASan/UBSan leg (hand-rolled path/string/malloc code deserves it).
 # Tag v*: additionally package binaries and publish a GitHub Release with
-# checksums and an explicit "corresponding source" note (AGPL FR-32).
+# checksums and an explicit "corresponding source" note (AGPL, FR-32).
 
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     tags: ["v*"]
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # never cancel an in-flight tagged release build
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   build-test:
     name: ${{ matrix.os }} / ${{ matrix.cc }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -31,23 +39,46 @@ jobs:
             cc: clang
           - os: windows-latest
             cc: msvc
+          - os: macos-latest
+            cc: clang
     runs-on: ${{ matrix.os }}
 
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Python (e2e suite)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Configure
         shell: bash
         run: |
+          # MSVC warnings-as-errors needs a local /W4 validation sweep
+          # first; enable it for GCC/Clang legs now (unit tests carry the
+          # same warning flags, see CMakeLists.txt).
+          WERROR=OFF
+          if [ "${{ matrix.cc }}" != "msvc" ]; then
+            WERROR=ON
+          fi
           if [ "${{ matrix.cc }}" = "msvc" ]; then
-            cmake -S . -B build
+            cmake -S . -B build -A x64 \
+              -DCMAKE_COMPILE_WARNING_AS_ERROR=$WERROR
           else
             CC=${{ matrix.cc }} cmake -S . -B build \
-              -DCMAKE_BUILD_TYPE=Release
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_COMPILE_WARNING_AS_ERROR=$WERROR
           fi
 
       - name: Build
         run: cmake --build build --config Release --parallel
+
+      - name: Verify test list (unit AND e2e registered)
+        shell: bash
+        run: |
+          ctest --test-dir build -N | tee list.txt
+          grep -q "Test.*: *unit" list.txt
+          grep -q "Test.*: *e2e" list.txt
 
       - name: Test (unit + e2e)
         run: ctest --test-dir build --output-on-failure -C Release
@@ -57,14 +88,17 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
+          # locate the built executable regardless of generator/layout
           if [ "${{ runner.os }}" = "Windows" ]; then
-            cp build/Release/otp-demo.exe \
-              "dist/otp-demo-windows-x64-${{ matrix.cc }}.exe"
+            src=$(find build -name otp-demo.exe -type f | head -n1)
+            out="dist/otp-demo-windows-x64-${{ matrix.cc }}.exe"
           else
-            cp build/otp-demo \
-              "dist/otp-demo-linux-x64-${{ matrix.cc }}"
+            src=$(find build -name otp-demo -type f -perm -u+x | head -n1)
+            out="dist/otp-demo-${{ runner.os }}-x64-${{ matrix.cc }}"
           fi
-          cp LICENSE README.md README-zh_CN.md dist/
+          test -n "$src"
+          cp "$src" "$out"
+          cp LICENSE README.md README-zh_CN.md COPYING.txt dist/
 
       - name: Upload artifact (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -72,16 +106,71 @@ jobs:
         with:
           name: dist-${{ matrix.os }}-${{ matrix.cc }}
           path: dist/
-          retention-days: 7
+          retention-days: 30
+
+  mingw-cross:
+    name: ubuntu / mingw-w64 cross (compile + unit build)
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mingw-w64
+        run: sudo apt-get update && sudo apt-get -y install gcc-mingw-w64-x86-64
+      - name: Configure (cross, static-library probe, no test RUN)
+        run: |
+          CC=x86_64-w64-mingw32-gcc cmake -S . -B build-mingw \
+            -DCMAKE_SYSTEM_NAME=Windows \
+            -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+      - name: Build exe + tests (link check for bcrypt/advapi32)
+        run: cmake --build build-mingw --parallel
+
+  sanitizer:
+    name: ubuntu / gcc ASan+UBSan
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Configure (Debug + sanitizers)
+        run: |
+          CC=gcc cmake -S . -B build-san \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+      - name: Build
+        run: cmake --build build-san --parallel
+      - name: Test (unit + e2e under sanitizers)
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build-san --output-on-failure
 
   release:
     name: GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build-test
+    needs: [build-test, mingw-cross]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag must match project VERSION (CMakeLists.txt)
+        shell: bash
+        run: |
+          want=$(grep -oE 'project\(otp-demo VERSION [0-9][0-9.]*' CMakeLists.txt \
+                | awk '{print $3}')
+          tag=${GITHUB_REF_NAME#v}
+          if [ "$tag" != "$want" ]; then
+            echo "tag v$tag != CMakeLists project VERSION $want" >&2
+            exit 1
+          fi
+
       - name: Download dist artifacts
         uses: actions/download-artifact@v4
         with:
@@ -89,27 +178,33 @@ jobs:
           path: release-dist
           merge-multiple: true
 
-      - name: Checksums
+      - name: Checksums (every binary from every matrix leg)
+        shell: bash
         run: |
           cd release-dist
+          test "$(ls otp-demo-* | wc -l)" -ge 4
           sha256sum otp-demo-* LICENSE README.md README-zh_CN.md \
-            > SHA256SUMS
+            COPYING.txt > SHA256SUMS
           cat SHA256SUMS
 
       - name: Publish release
-        uses: softprops/action-gh-release@v2
+        # pinned commit for v2 (update deliberately, never via floating tag)
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: release-dist/*
           body: |
             Prebuilt binaries for this release.
 
-            **Corresponding source (AGPL-3.0-or-later, FR-32):** the
+            **Corresponding source (AGPL-3.0-or-later, §6):** the
             source archive that GitHub attaches to this tag
             (`otp-demo-<tag>.tar.gz` / `.zip`) is the Corresponding
             Source for these binaries. Build instructions: README.md.
+            Windows binaries are linked against the static MSVC runtime
+            (no VC++ redistributable needed).
 
-            License: code AGPL-3.0-or-later; fictional case studies under
-            docs/cases are CC0-1.0.
+            License: code and technical docs AGPL-3.0-or-later (full
+            text in LICENSE; program notice in COPYING.txt); the
+            fictional case studies under docs/cases are CC0-1.0.
 
             This is a DEMO (one-time pad file encryption). It is not
             authenticated encryption, offers no key management, and must

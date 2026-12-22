@@ -1,3 +1,8 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
+-->
+
 # 为什么是 AGPL：许可证选型说明
 
 > **文档性质**：设计决策记录（ADR 风格）。对应需求分析 FR-29 ~ FR-34，
@@ -49,7 +54,7 @@ GPL 与 AGPL 的差异只在线上服务豁免。加密类小工具天然容易�
 | --- | --- |
 | 本地自用、学习、改着玩 | 无任何义务 |
 | 公司内部署（不分发、不对外服务） | 无源码开放义务 |
-| 分发二进制（含预装设备） | 随附对应源码或书面报价（§6） |
+| 分发二进制（含预装设备） | 随附对应源码或书面报价（§6）；若装进“用户产品”（封闭设备），还须提供**安装信息**，让用户能把修改版重新装载并运行（§6 反 Tivo 条款） |
 | 修改后分发 | 修改版整体继续 AGPL，标注变更（§5） |
 | 魔改版对外提供网络加密服务 | 向该服务的用户提供源码（§13） |
 | 在论文/视频里引用、截图、讲解 | 正常使用，不受影响 |
@@ -64,8 +69,8 @@ FAQ 式说明：AGPL **不**要求你把"用本工具加密的文件"开源；�
 | 路径 | 许可证 | 说明 |
 | --- | --- | --- |
 | `src/`、`tests/`、`CMakeLists.txt`、CI 工作流、本文档、需求分析 | AGPL-3.0-or-later | 代码与技术文档 |
-| `docs/cases/` | **CC0-1.0**（公有领域让渡） | 虚构案例集是叙事作品，不是代码的衍生作品；以 CC0 发布，任何人均可无条款转用、改编、商用 |
-| `LICENSE` | AGPL-3.0 全文 | `COPYING.txt` 为补充声明 |
+| `docs/cases/` | **CC0-1.0**（公有领域让渡） | 虚构案例集是叙事作品，不是代码的衍生作品；以 CC0 发布，任何人可转用、改编、商用且无需署名——以 CC0-1.0 文本为限（专利与商标不在让渡之列，CC0 §4(a)；让渡无效的法域适用其免版税后备许可，§3）。全文见 `docs/cases/LICENSE-CC0.txt` |
+| `LICENSE` | AGPL-3.0 全文（唯一有约束力的授权文本） | `COPYING.txt` 为本程序的许可声明，含 “or (at your option) any later version” 授予与分区说明；两处不一致时以 `LICENSE` 为准 |
 | README 双语文档 | 文字部分 AGPL；其中链接指向按各自许可 | — |
 
 分区原则：技术产物留在 copyleft 圈内保证可审计；叙事产物彻底放开，
@@ -93,5 +98,6 @@ future networked variants, FR-33). MIT/Apache would let this code
 launder into closed firmware nobody can diff against. The repo mixes
 two licenses with a bright line: all code and technical docs are
 AGPL; the fictional case studies under `docs/cases/` are CC0
-public-domain dedications — stories should travel without strings,
-while software must remain auditable.*
+public-domain dedications — stories should travel without strings
+(no attribution; subject only to CC0's own limits, sections 3 and
+4(a)), while software must remain auditable.*

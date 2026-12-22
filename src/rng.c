@@ -1,6 +1,19 @@
 /* rng.c - platform cryptographically secure random source.
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026-2027 MarchBeta2087
+ * SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  * FR-14: POSIX    -> /dev/urandom, looping over short reads.
  * FR-15: Windows  -> BCryptGenRandom, chunked under the API limit.
@@ -45,6 +58,10 @@ const char *otp_rng_backend(void) { return "Windows BCryptGenRandom (bcrypt)"; }
 #include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
+
+#ifndef O_CLOEXEC
+#define O_CLOEXEC 0 /* pre-2008 kernels: harmless leak window */
+#endif
 
 int otp_rng_supported(void) { return 1; }
 
