@@ -1,3 +1,8 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
+-->
+
 # OTP Demo
 
 A small **command-line demo** (purely local CLI, C99) that encrypts and
@@ -69,6 +74,7 @@ Options:
 | `--force` | Replace existing key/cipher/output files. Encryption still always writes a **fresh** key. |
 | `--block-size N` | Streaming chunk size, 1..16777216 bytes (default 65536). Memory stays bounded by `2·N` regardless of file size. |
 | `-h`, `--help` / `-V`, `--version` | Help / version (also `help` / `version` subcommands). |
+| `--` | End of options: later arguments are file paths even if they start with `-`. |
 
 Example:
 
@@ -95,15 +101,25 @@ Guarantees enforced by the code:
   unless `--force`; input and output paths pointing at the same file are
   always refused, even with `--force`.
 - **Atomic staging, clean failure**: outputs are written to
-  `<target>.<pid>.otp-tmp` in the same directory and renamed into place on
-  success; on any failure the staged files and the partial key are deleted
-  and a non-zero exit code is returned.
+  `<target>.<pid>.<seq>.otp-tmp` in the same directory and published only at
+  the end — `rename()`/`link()` on POSIX, `MoveFileEx` on Windows — so the
+  target is never removed before the new content is ready to take its
+  place, an existing output is refused (exit 3) even under a race, and on
+  any failure the staged files and the partial key are deleted and a
+  non-zero exit code is returned.
 - **Secret hygiene**: diagnostics reference paths only — never key or
   plaintext bytes. On POSIX, key files are created `0600`. On Windows the
-  key inherits the directory's ACL: **keep key files in a directory whose
+  tool best-effort applies an owner-only protected DACL
+  (`D:P(A;;GA;;;OW)`) to the key file and warns when the filesystem cannot
+  carry ACLs (FAT/exFAT) — so still **keep key files in a directory whose
   ACL grants access only to you** (right-click → Properties → Security, or
   `icacls`).
 - **Empty files** round-trip (empty key, empty cipher).
+- **Path caveats**: names are passed to the narrow C runtime — on Windows
+  that means the active ANSI code page, and the staging suffix must fit
+  the platform limit (full path ≤ 260 chars unless long paths are enabled;
+  basename ≤ 255 on POSIX); oversized or unsupported names fail closed
+  with a non-zero exit and leave no partial outputs.
 
 ### Exit codes
 
@@ -161,19 +177,23 @@ tests/      unit/ (C), e2e/ (Python)
 docs/       需求分析.md — requirements & acceptance criteria
             OTP未来展望.md — future outlook essay
             AGPL选型说明.md — license rationale (ADR)
+            review/ — full-repo audit report (2026-12)
             cases/ — fictional case studies (CC0-1.0)
 .github/    CI workflow (matrix build/test, tagged releases)
 CMakeLists.txt
+CHANGELOG.md
 ```
 
 ## License & AGPL compliance
 
-Copyright (C) 2026-2027 MarchBeta2087.
+Copyright (C) 2026 MarchBeta2087.
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU **AGPL-3.0-or-later** as published by the Free
-Software Foundation (see [LICENSE](LICENSE)); the matching `COPYING.txt`
-notice is included. Every source file carries the SPDX identifier
-`AGPL-3.0-or-later`.
+Software Foundation (full text: [LICENSE](LICENSE), the only binding
+grant); [COPYING.txt](COPYING.txt) is this program's license notice with
+the “or any later version” grant and the repository's split described
+below — where the two differ, LICENSE governs. Every source file carries
+the SPDX identifier `AGPL-3.0-or-later`.
 
 - Distributing binaries of this project (or modified versions) requires
   providing the corresponding source under the same license (AGPL §3–§5).
@@ -185,6 +205,10 @@ notice is included. Every source file carries the SPDX identifier
   only the C standard library and OS-provided CSPRNG APIs.
 - **License split (deliberate):** all code and technical docs above
   are AGPL-3.0-or-later; the fictional case studies in `docs/cases/`
-  are dedicated under **CC0-1.0** (public domain) so stories can
-  travel without copyleft strings. See
+  are dedicated under **CC0-1.0** (public domain, to the greatest
+  extent permitted by law; CC0 does not waive patent or trademark
+  rights — CC0 §4(a), and bundles a royalty-free fallback license
+  where a waiver would be ineffective — §3; full text:
+  `docs/cases/LICENSE-CC0.txt`) so stories can travel without
+  copyleft strings. See
   [docs/AGPL选型说明.md](docs/AGPL选型说明.md) §5 for the boundary.

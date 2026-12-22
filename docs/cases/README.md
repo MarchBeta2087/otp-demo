@@ -1,6 +1,6 @@
 <!--
 SPDX-License-Identifier: CC0-1.0
-SPDX-FileCopyrightText: 2026-2027 MarchBeta2087 and the otp-demo authors
+SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
 
 To the extent possible under law, the creators of the fictional case
 studies in this directory have dedicated all copyright and related and
@@ -10,7 +10,9 @@ These documents are FICTION: companies, institutions, devices, people
 and events described are invented; any resemblance to real entities is
 coincidental. Note the deliberate license split: code in this
 repository is AGPL-3.0-or-later; the stories here are CC0 — reuse,
-translate, adapt, commercialize freely, no attribution required.
+translate, adapt, commercialize freely, no attribution required. The
+waiver and its fallback license are exactly CC0-1.0: patent and trademark
+rights are not waived (CC0 section 4(a)); full text: LICENSE-CC0.txt.
 -->
 
 # 虚构案例集（CC0）
@@ -29,7 +31,7 @@ translate, adapt, commercialize freely, no attribution required.
 | [2041-午夜诊所.md](2041-午夜诊所.md) | 2041 | 无条件门限托管（Shamir）；"现在收割、以后解密"的时代背景 |
 | [2045-红白黑.md](2045-红白黑.md) | 2045 | 消费级 OTP 设备的接口设计；明文销毁的原子性（起源案例，设定忠实保留） |
 | [2058-信风号.md](2058-信风号.md) | 2058 | 算力稀缺处的 OTP；密钥预算；完整性与完美保密的张力 |
-| [2112-百年柜.md](2112-百年柜.md) | 2112 | 密钥长寿问题；计算安全会过期，物理托管不会自己失效 |
+| [2112-百年柜.md](2112-百年柜.md) | 2112 | 密钥长寿问题；计算安全会过期，物理托管不会因数学进展而失效——但载体自己会老 |
 
 每个案例由两部分组成：**叙事**（发生了什么）与**设计点评**（它验证或
 暴露了 OTP 的什么性质）。点评面向工程读者，与叙事中的虚构技术细节
