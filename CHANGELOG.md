@@ -35,7 +35,7 @@ This project adheres to Keep a Changelog and Semantic Versioning.
 - e2e 新增：逐用例隔离与超时、暂存残留扫描（FR-23）、并发 encrypt
   竞态、解密中途截断、只读目录、非 ASCII 文件名、MAX_PATH/NAME_MAX
   预算、Windows DACL 实际解析、`COPYING.txt`/CC0 许可证防回归断言。
-- **CI 矩阵扩展**：macOS（clang）、MinGW-w64 交叉编译腿（兑现 README
+- **CI 矩阵扩展**：新增 MinGW-w64 交叉编译腿（兑现 README
   的 “tested” 声明）、ASan+UBSan 腿；`setup-python` 固定 3.12；
   `ctest -N` 断言 unit 与 e2e 均已注册；非 MSVC 腿警告即错误；
   全局 `timeout-minutes` 与 `concurrency`；`dev` 分支纳入 push 触发。
