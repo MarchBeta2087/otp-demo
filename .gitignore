@@ -1,0 +1,27 @@
+# Build directories
+build/
+build-*/
+out/
+cmake-build*/
+
+# Object files / binaries
+*.o
+*.obj
+*.exe
+*.dll
+*.lib
+*.a
+*.pdb
+*.ilk
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
