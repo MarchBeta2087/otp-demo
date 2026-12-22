@@ -25,10 +25,13 @@ add_library(otp_core STATIC
 target_include_directories(otp_core PUBLIC src)
 
 if(NOT WIN32)
-    # With -std=c99 (extensions off) glibc hides POSIX prototypes
-    # (realpath, fdopen, open, getpid, umask, ...) behind feature-test
-    # macros; request the 2008 POSIX baseline.
-    target_compile_definitions(otp_core PRIVATE _POSIX_C_SOURCE=200809L)
+    # With -std=c99 (extensions off) glibc hides POSIX/XSI prototypes
+    # behind feature-test macros: fdopen/open/getpid/umask need
+    # _POSIX_C_SOURCE, and realpath is only declared under _XOPEN_SOURCE
+    # (XPG7). Defining _XOPEN_SOURCE=700 implies the POSIX baseline.
+    # (Without this, gcc silently truncates realpath()'s char* return to
+    # int via implicit declaration - a real runtime bug, not a style nit.)
+    target_compile_definitions(otp_core PRIVATE _XOPEN_SOURCE=700)
 endif()
 
 if(WIN32)
@@ -55,7 +58,7 @@ if(BUILD_TESTING)
     target_link_libraries(otp_unit_tests PRIVATE otp_core)
     if(NOT WIN32)
         target_compile_definitions(otp_unit_tests
-            PRIVATE _POSIX_C_SOURCE=200809L _XOPEN_SOURCE=700)
+            PRIVATE _XOPEN_SOURCE=700)
     endif()
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(otp_unit_tests PRIVATE -Wall -Wextra)
