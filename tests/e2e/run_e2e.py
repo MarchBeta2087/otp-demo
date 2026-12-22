@@ -624,8 +624,10 @@ def test_concurrent_encrypt(tmp):
 
 def test_midstream_truncate(tmp):
     """A cipher file truncated during decrypt must either complete fully
-    or fail closed with exit 6 and no output (never silently short)."""
-    size = 4 << 20
+    or fail closed with a clear code and no output (never silently
+    short). Sized/blocking chosen so even fast machines spend a visible
+    number of iterations inside the race window."""
+    size = 16 << 20
     p = os.path.join(tmp, "mt.p")
     k = os.path.join(tmp, "mt.k")
     c = os.path.join(tmp, "mt.c")
@@ -636,10 +638,10 @@ def test_midstream_truncate(tmp):
         rm(p, k, c, o)
         return
 
-    proc = subprocess.Popen([BIN, "decrypt", c, k, o, "--block-size", "4096"],
+    proc = subprocess.Popen([BIN, "decrypt", c, k, o, "--block-size", "2048"],
                             stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
-    time.sleep(0.01)
+    time.sleep(0.02)
     try:
         with open(c, "r+b") as f:
             f.truncate(size >> 1)
@@ -661,6 +663,15 @@ def test_midstream_truncate(tmp):
 
 
 def test_unicode_names(tmp):
+    if os.name == "nt":
+        # Deterministic manifest gate: the shipped exe must embed the
+        # activeCodePage UTF-8 manifest (RT_MANIFEST is raw XML bytes in
+        # both MSVC /MANIFESTINPUT and windres embeds). Without it,
+        # non-ASCII names depend on the runner's ANSI code page.
+        blob = open(BIN, "rb").read()
+        ok = b"activeCodePage>UTF-8<" in blob
+        record("FR-19", "exe embeds UTF-8 activeCodePage manifest",
+               "PASS" if ok else "FAIL")
     p = os.path.join(tmp, "密钥-ünïcode.bin")
     k = os.path.join(tmp, "密钥-key.bin")
     c = os.path.join(tmp, "密钥-cipher.bin")

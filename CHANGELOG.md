@@ -43,6 +43,14 @@ This project adheres to Keep a Changelog and Semantic Versioning.
   校验列表含 `COPYING.txt` 且要求每腿产物齐全；发布动作固定到提交
   SHA；Windows 二进制改静态 MSVC 运行库（免装 VC++ 运行库）。
 - `docs/cases/LICENSE-CC0.txt`：CC0-1.0 官方全文随案例集分发。
+- **Windows UTF-8 应用 manifest**：可执行文件内嵌 `activeCodePage=UTF-8`
+  （Windows 10 1903+ 起窄字符 CRT 全链路 UTF-8，非 ASCII 文件名不再依赖系统
+  ANSI 代码页）；MSVC 走 `/MANIFESTINPUT`，MinGW 走 windres + `-B` 遮蔽
+  默认 manifest 注入，e2e 有字节级门禁断言。
+- `REUSE.toml`：机器可读的 AGPL/CC0 分区；`AUTHORS.md`：作者与
+  “入站=出站”贡献授权声明。
+- CI 全矩阵（含 MSVC 腿）warnings-as-errors；截断竞态用例加固为
+  16 MiB / 2 KiB 分块，时间敏感断言全部改为不变式。
 - 本 `CHANGELOG.md`。
 
 ### Changed（变更）

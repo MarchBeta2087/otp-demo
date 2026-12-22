@@ -1,0 +1,9 @@
+/* app.rc - embed the application manifest for MinGW/GCC builds
+ * (MSVC embeds win32/app.manifest via /MANIFESTINPUT instead).
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
+ */
+#include <winuser.h>
+
+/* 1 = CREATEPROCESS_MANIFEST_RESOURCE_ID, 24 = RT_MANIFEST */
+1 24 "app.manifest"
