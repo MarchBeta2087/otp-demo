@@ -68,18 +68,6 @@ int otp_normalize(const char *path, char *out, size_t outsz)
 
 #define MAX_PARTS 256
 
-static size_t count_parts(char *buf)
-{
-    size_t n = 0;
-    char *tok;
-    for (tok = strtok(buf, "/"); tok != NULL; tok = strtok(NULL, "/")) {
-        if (strcmp(tok, ".") != 0) {
-            n++;
-        }
-    }
-    return n;
-}
-
 int otp_normalize(const char *path, char *out, size_t outsz)
 {
     char cwd[OTP_PATH_MAX];
@@ -107,16 +95,16 @@ int otp_normalize(const char *path, char *out, size_t outsz)
         if (getcwd(cwd, sizeof(cwd)) == NULL) {
             return EX_IO;
         }
-        floor = count_parts(cwd);
-        if (floor > MAX_PARTS) {
-            return EX_IO;
-        }
+        /* Single pass: tokens are consumed once; re-running strtok over
+         * an already-split buffer stops after the first token on glibc
+         * (the embedded NUL looks like end-of-string). */
         for (tok = strtok(cwd, "/"); tok != NULL && nparts < MAX_PARTS;
              tok = strtok(NULL, "/")) {
             if (strcmp(tok, ".") != 0) {
                 parts[nparts++] = tok;
             }
         }
+        floor = nparts; /* ".." can never pop above the cwd anchor */
     }
 
     strcpy(rest, path);
