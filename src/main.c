@@ -1,6 +1,19 @@
 /* main.c - otp-demo command line front end.
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026-2027 MarchBeta2087
+ * SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "otp.h"
 
@@ -29,6 +42,8 @@ static void print_usage(FILE *f)
         "                      (default 65536). Memory stays bounded.\n"
         "  -h, --help          Show this help.\n"
         "  -V, --version       Show version.\n"
+        "  --                  End of options; later args are file paths\n"
+        "                      even if they start with '-'.\n"
         "\n"
         "Semantics:\n"
         "  * encrypt always generates a FRESH key file, exactly as long as\n"
@@ -72,6 +87,7 @@ int main(int argc, char **argv)
     size_t npos = 0;
     size_t block_size = OTP_BLOCK_DEFAULT;
     int overwrite = 0;
+    int noopts = 0;
     int i;
     const char *cmd;
 
@@ -99,17 +115,23 @@ int main(int argc, char **argv)
 
     for (i = 2; i < argc; i++) {
         const char *a = argv[i];
-        if (strcmp(a, "--force") == 0) {
+        if (!noopts && strcmp(a, "--") == 0) {
+            noopts = 1;
+        } else if (!noopts && strcmp(a, "--force") == 0) {
             overwrite = 1;
-        } else if (strcmp(a, "--block-size") == 0) {
-            if (++i >= argc || parse_block_size(argv[i], &block_size) != 0) {
+        } else if (!noopts && strcmp(a, "--block-size") == 0) {
+            if (++i >= argc) {
+                fprintf(stderr, "otp-demo: --block-size requires a value\n");
                 return EX_USAGE;
             }
-        } else if (strncmp(a, "--block-size=", 13) == 0) {
+            if (parse_block_size(argv[i], &block_size) != 0) {
+                return EX_USAGE;
+            }
+        } else if (!noopts && strncmp(a, "--block-size=", 13) == 0) {
             if (parse_block_size(a + 13, &block_size) != 0) {
                 return EX_USAGE;
             }
-        } else if (a[0] == '-' && a[1] != '\0') {
+        } else if (!noopts && a[0] == '-' && a[1] != '\0') {
             fprintf(stderr, "otp-demo: unknown option: %s\n", a);
             print_usage(stderr);
             return EX_USAGE;
