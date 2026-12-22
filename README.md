@@ -137,12 +137,32 @@ ctest --test-dir build --output-on-failure
   paths that cannot be forced from outside are covered by the C suite —
   the shipped binary intentionally contains no test hooks.
 
+## Further reading (docs/)
+
+- [docs/OTP未来展望.md](docs/OTP未来展望.md) — *Why OTP matters if
+  P=NP is constructively proven, quantum computers mature, or AI
+  breaks current assumptions*: speculative narrative with rigorous
+  engineering sidebars (Shannon, Shor/Grover, OWF⇒P≠NP, QKD
+  bootstrapping, Wegman–Carter, Shamir). Chinese, English summary.
+- [docs/AGPL选型说明.md](docs/AGPL选型说明.md) — why AGPL: so that
+  every user can understand from the code level how this program
+  actually works; obligations quick-reference table.
+- [docs/cases/](docs/cases/README.md) — five fictional case studies
+  (2033–2112) that stress-test OTP in the field, including the
+  "红白黑" consumer device (red = plaintext card, white = key card,
+  black = cipher card). **These stories are dedicated CC0-1.0** —
+  public domain, reuse freely.
+
 ## Repository layout
 
 ```text
 src/        C99 sources: otp.h, main.c, otp.c, rng.c, pathio.c
 tests/      unit/ (C), e2e/ (Python)
 docs/       需求分析.md — requirements & acceptance criteria
+            OTP未来展望.md — future outlook essay
+            AGPL选型说明.md — license rationale (ADR)
+            cases/ — fictional case studies (CC0-1.0)
+.github/    CI workflow (matrix build/test, tagged releases)
 CMakeLists.txt
 ```
 
@@ -163,3 +183,8 @@ notice is included. Every source file carries the SPDX identifier
   to offer the Corresponding Source to those remote users.
 - No third-party components with AGPL-incompatible licenses are used:
   only the C standard library and OS-provided CSPRNG APIs.
+- **License split (deliberate):** all code and technical docs above
+  are AGPL-3.0-or-later; the fictional case studies in `docs/cases/`
+  are dedicated under **CC0-1.0** (public domain) so stories can
+  travel without copyleft strings. See
+  [docs/AGPL选型说明.md](docs/AGPL选型说明.md) §5 for the boundary.

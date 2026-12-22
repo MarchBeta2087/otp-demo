@@ -120,12 +120,29 @@ ctest --test-dir build --output-on-failure
   “任何输出不得包含明文/密钥字节”检查。无法从外部诱发的 AC-05/AC-11
   失败关闭路径由 C 套件覆盖——发行二进制刻意不内置任何测试钩子。
 
+## 延伸阅读（docs/）
+
+- [docs/OTP未来展望.md](docs/OTP未来展望.md)——*如果 P=NP 被构造性
+  证明、量子计算成熟、或 AI 攻破现有假设，OTP 为什么反而重要*：
+  思辨叙事 + 严谨工程注解（香农、Shor/Grover、单向函数⇒P≠NP、
+  QKD 的认证bootstrap、Wegman–Carter、Shamir 门限）；
+- [docs/AGPL选型说明.md](docs/AGPL选型说明.md)——为什么选 AGPL：
+  让用户能够从代码层面了解程序究竟如何运行；附义务速查表；
+- [docs/cases/](docs/cases/README.md)——五个跨 2033–2112 年的虚构
+  案例，把 OTP 放到实地场景里加压测试，含消费级加密装置"红白黑"
+  （红卡明文、白卡密钥、黑卡密文）。**案例集以 CC0-1.0 让渡至公有
+  领域**，可无条款自由转用、改编、商用。
+
 ## 目录结构
 
 ```text
 src/        C99 源码：otp.h、main.c、otp.c、rng.c、pathio.c
 tests/      unit/（C）、e2e/（Python）
 docs/       需求分析.md ——需求与验收标准
+            OTP未来展望.md ——思辨展望（中文，带英文摘要）
+            AGPL选型说明.md ——许可证选型记录
+            cases/ ——虚构案例集（CC0-1.0）
+.github/    CI 工作流（矩阵构建测试，tag 触发 Release）
 CMakeLists.txt
 ```
 
@@ -143,3 +160,7 @@ Copyright (C) 2026-2027 MarchBeta2087。
   端用户提供对应源码；
 - 未引入任何与 AGPL-3.0-or-later 不兼容的第三方许可组件：仅依赖 C 标准库与
   操作系统提供的 CSPRNG API。
+- **许可分区（有意为之）**：上述全部代码与技术文档为 AGPL-3.0-or-later；
+  `docs/cases/` 的虚构案例集以 **CC0-1.0** 让渡公有领域——故事应当无拘束
+  地流传，软件必须保持可审计。边界详见
+  [docs/AGPL选型说明.md](docs/AGPL选型说明.md) §5。
