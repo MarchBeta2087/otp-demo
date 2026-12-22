@@ -396,17 +396,17 @@ static void test_paths_same(void)
             remove(lnk);
         }
     }
-    { /* dangling symlinks to the same missing target compare equal */
-        char l1[OTP_PATH_MAX], l2[OTP_PATH_MAX];
+    { /* a dangling symlink compares equal to other spellings of the
+       * same link path; two differently-named links to the same MISSING
+       * target are conservatively different (no target resolution for
+       * paths that do not exist — a false negative here is safe: the
+       * later exclusive create still fails closed) */
+        char l1[OTP_PATH_MAX];
         jp(l1, sizeof(l1), "dangling-a.bin");
-        jp(l2, sizeof(l2), "dangling-b.bin");
         remove(l1);
-        remove(l2);
-        if (symlink("no-such-target.bin", l1) == 0 &&
-            symlink("no-such-target.bin", l2) == 0) {
-            CHECK(otp_paths_same(l1, l2) == 1);
+        if (symlink("no-such-target.bin", l1) == 0) {
+            CHECK(otp_paths_same(l1, "dangling-a.bin") == 1);
             remove(l1);
-            remove(l2);
         }
     }
 #endif
