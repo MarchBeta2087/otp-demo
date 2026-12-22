@@ -3,9 +3,11 @@
 # SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
 #
 # Push / pull_request: build + unit + e2e on:
-#   ubuntu (gcc, clang), windows (MSVC), macOS (clang), plus a MinGW-w64
+#   ubuntu (gcc, clang), windows (MSVC), plus a MinGW-w64
 #   cross-compile leg (README claims "MinGW-w64 tested") and an
 #   ASan/UBSan leg (hand-rolled path/string/malloc code deserves it).
+# No macOS leg on purpose: macOS/BSD paths share the tested Unix code
+# branch, and macos runners are scarce/billed 10x on the free tier.
 # Tag v*: additionally package binaries and publish a GitHub Release with
 # checksums and an explicit "corresponding source" note (AGPL, FR-32).
 
@@ -39,8 +41,6 @@ jobs:
             cc: clang
           - os: windows-latest
             cc: msvc
-          - os: macos-latest
-            cc: clang
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -182,7 +182,7 @@ jobs:
         shell: bash
         run: |
           cd release-dist
-          test "$(ls otp-demo-* | wc -l)" -ge 4
+          test "$(ls otp-demo-* | wc -l)" -ge 3
           sha256sum otp-demo-* LICENSE README.md README-zh_CN.md \
             COPYING.txt > SHA256SUMS
           cat SHA256SUMS
