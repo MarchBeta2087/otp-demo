@@ -1,37 +1,82 @@
+OTP Demo — one-time pad file encryption DEMO (command-line program)
+Copyright (C) 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
 
-OTP Demo
-Copyright (C) 2026-2027 MarchBeta2087
+OTP Demo is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
-OTP Demo is free software; You can redistribute it and/or modify it under the terms of:
-  - the GNU Affero General Public License version 3 as published by the Free Software Foundation.
-You don't have to do anything special to accept the license and you don’t have to notify anyone which that you have made that decision.
+OTP Demo is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
 
-OTP Demo is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-See your chosen license for more details.
+You should have received a copy of the GNU Affero General Public License
+along with this program; the exact, unmodified text is the file named
+"LICENSE" at the repository root.  If not, see
+<https://www.gnu.org/licenses/agpl-3.0.html>.
+"LICENSE" is the only binding grant.  This notice neither adds to nor
+takes away from its terms; where the two differ, LICENSE governs.
 
-You should have received a copy of both licenses along with OTP Demo.
-If not, see <http://www.gnu.org/licenses/>.
+WHICH VERSION APPLIES
+  Every source file carries the identifier
 
+      SPDX-License-Identifier: AGPL-3.0-or-later
 
-There is a strong belief within us that the license we have chosen provides not only the best solution for providing you with the essential freedom necessary to use OTP Demo within your projects, but also for maintaining enough copyleft strength for us to feel confident and secure with releasing our hard work to the public. For your convenience we've included our own interpretation of the license we chose, which can be seen below.
+  meaning you may comply with AGPL-3.0 or, at your option, any later
+  version published by the Free Software Foundation (AGPL section 14).
+  This program is offered under the AGPL alone: there is no second or
+  alternative license to choose between, and no dual-licensing offer.
 
-Our interpretation of the GNU Affero General Public License version 3: (Quoted words are words in which there exists a definition within the license to avoid ambiguity.)
-  1. You must always provide the source code, copyright and license information of OTP Demo whenever you "convey" any part of OTP Demo;
-     be it a verbatim copy or a modified copy.
-  2. OTP Demo was developed as a library and has therefore been designed without knowledge of your work; as such the following should be implied:
-     a) OTP Demo was developed without knowledge of your work; as such the following should be implied:
-        i)  OTP Demo should not fall under a work which is "based on" your work.
-        ii) You should be free to use OTP Demo in a work covered by the:
-            - GNU General Public License version 2
-            - GNU Lesser General Public License version 2.1
-            This is due to those licenses classifying OTP Demo as a work which would fall under an "aggregate" work by their terms and definitions;
-            as such it should not be covered by their terms and conditions. The relevant passages start at:
-            - Line 129 of the GNU General Public License version 2
-            - Line 206 of the GNU Lesser General Public License version 2.1
-     b) If you have not "modified", "adapted" or "extended" OTP Demo then your work should not be bound by this license,
-        as you are using OTP Demo under the definition of an "aggregate" work.
-     c) If you have "modified", "adapted" or "extended" OTP Demo then any of those modifications/extensions/adaptations which you have made
-        should indeed be bound by this license, as you are using OTP Demo under the definition of a "based on" work.
+WHAT THIS PROGRAM IS
+  OTP Demo is a command-line executable, not a library.  It is a demo,
+  not production-grade cryptographic software (see README.md).  The
+  static archive "otp_core" is an internal build artifact
+  (CMakeLists.txt) and is not offered as a public API.
 
-Thanks, and we hope you enjoy using OTP Demo and that it's everything you ever hoped it could be.
+NON-BINDING INTEROPERABILITY NOTES (LICENSE GOVERNS)
+  * Conveying any part of this program, verbatim or modified, requires
+    preserving this notice, the copyright notice and the SPDX headers,
+    and providing the Corresponding Source under the same terms.
+  * AGPL section 13 permits you to link or combine this covered work
+    with a work licensed under version 3 of the GNU General Public
+    License and to convey the combined work; the GPL-3.0 part remains
+    governed by GPL-3.0.  AGPL-3.0 is NOT compatible with GPLv2-only or
+    LGPL-2.1-only works; older notices circulating in templates that
+    claim otherwise do not apply to this program.
+  * If you modify this program and allow users to interact with it
+    remotely through a computer network, AGPL section 13 obliges you to
+    offer those users the Corresponding Source.  The shipped program is
+    a purely local CLI and does not do so.
+  * Uses not permitted by the AGPL are not permitted by this notice.
+
+LICENSING SPLIT IN THIS REPOSITORY (DELIBERATE)
+  * AGPL-3.0-or-later: src/, tests/, CMakeLists.txt, .github/,
+    README.md, README-zh_CN.md, COPYING.txt, and docs/ except
+    docs/cases/.
+  * CC0-1.0: docs/cases/ (fictional case studies).  To the greatest
+    extent permitted by law the author has waived copyright and related
+    and neighboring rights in those narratives (no attribution required,
+    reuse and commercial use allowed).  CC0 does not waive patent or
+    trademark rights (CC0 section 4(a)); where a waiver would be legally
+    ineffective, CC0 grants a royalty-free, non-sublicensable fallback
+    license (CC0 section 3).  Full text: docs/cases/LICENSE-CC0.txt and
+    <https://creativecommons.org/publicdomain/zero/1.0/>.
+  * Material from docs/cases/ must not be copied into src/ as code.  A
+    file mixing both kinds of content carries both SPDX identifiers for
+    their respective parts.
+
+中文摘要（非约束性；一切以 LICENSE 全文与上方英文为准）
+  OTP Demo 是命令行演示程序（不是库，不适合生产用途），按 GNU
+  AGPL-3.0-or-later 发布：您可依自由软件基金会发布的 GNU Affero 通用
+  公共许可证第 3 版，或（由您选择）任何后续版本的条款再分发和/或修改
+  本程序。本项目只提供这一种许可证，不存在“两种许可证任选”。本程序按
+  “现状”提供，不含任何担保，包括对适销性和特定用途适用性的担保。仓库
+  内 LICENSE 是许可证全文（唯一有约束力的授权文本），完整文本亦见
+  <https://www.gnu.org/licenses/agpl-3.0.html>。分发本程序或其修改版
+  的二进制时，必须按 AGPL 提供对应源码；本程序为纯本地 CLI，不触发
+  AGPL 第 13 条的网络条款，若您将其修改为可经网络远程交互，则须向这
+  些远程用户提供对应源码。docs/cases/ 下的虚构案例集以 CC0-1.0 在法
+  律允许的最大限度内让渡至公有领域（专利与商标不在让渡范围内）。
+
+Source: https://github.com/MarchBeta2087/otp-demo

@@ -1,14 +1,33 @@
 # CMakeLists.txt - OTP Demo build
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026-2027 MarchBeta2087
+# SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published
+# by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 cmake_minimum_required(VERSION 3.16)
 
-project(otp-demo VERSION 0.1.0 LANGUAGES C)
+project(otp-demo VERSION 1.0.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
+
+# Shipped Windows binaries must not depend on a VC++ redistributable
+# ("no third-party runtime dependencies" promise in the README).
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 
 option(BUILD_TESTING "Build unit and end-to-end tests" ON)
 
@@ -35,7 +54,8 @@ if(NOT WIN32)
 endif()
 
 if(WIN32)
-    target_link_libraries(otp_core PUBLIC bcrypt)
+    # bcrypt: CSPRNG; advapi32: SDDL owner-only DACL for secret key files.
+    target_link_libraries(otp_core PUBLIC bcrypt advapi32)
 endif()
 
 add_executable(otp-demo src/main.c)
@@ -61,9 +81,13 @@ if(BUILD_TESTING)
             PRIVATE _XOPEN_SOURCE=700)
     endif()
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(otp_unit_tests PRIVATE -Wall -Wextra)
+        target_compile_options(otp_unit_tests
+            PRIVATE -Wall -Wextra -Wpedantic)
+    elseif(MSVC)
+        target_compile_options(otp_unit_tests PRIVATE /W4)
     endif()
     add_test(NAME unit COMMAND otp_unit_tests)
+    set_tests_properties(unit PROPERTIES TIMEOUT 300)
 
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
@@ -71,6 +95,7 @@ if(BUILD_TESTING)
                  COMMAND ${Python3_EXECUTABLE}
                          ${CMAKE_CURRENT_SOURCE_DIR}/tests/e2e/run_e2e.py
                          $<TARGET_FILE:otp-demo>)
+        set_tests_properties(e2e PROPERTIES TIMEOUT 1800)
     else()
         message(WARNING "Python3 not found: end-to-end suite will not run via ctest")
     endif()
