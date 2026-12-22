@@ -3,6 +3,8 @@ build/
 build-*/
 out/
 cmake-build*/
+otp_scratch_*/
+.e2e-tmp/
 
 # Object files / binaries
 *.o
