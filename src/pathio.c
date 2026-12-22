@@ -17,22 +17,32 @@
 #include <io.h>
 #include <process.h>
 #define OTP_PID() _getpid()
+#ifdef _MSC_VER
+/* MSVC maps stat() to the 32-bit variant; opt into the 64-bit one. */
+#define OTP_STAT_T struct _stati64
+#define OTP_STAT(p, s) _stati64((p), (s))
+#else
+#define OTP_STAT_T struct stat
+#define OTP_STAT(p, s) stat((p), (s))
+#endif
 #else
 #include <fcntl.h>
 #include <unistd.h>
 #define OTP_PID() getpid()
+#define OTP_STAT_T struct stat
+#define OTP_STAT(p, s) stat((p), (s))
 #endif
 
 int otp_file_exists(const char *path)
 {
-    struct stat st;
-    return path != NULL && stat(path, &st) == 0;
+    OTP_STAT_T st;
+    return path != NULL && OTP_STAT(path, &st) == 0;
 }
 
 int otp_file_size(const char *path, long long *out)
 {
-    struct stat st;
-    if (path == NULL || stat(path, &st) != 0) {
+    OTP_STAT_T st;
+    if (path == NULL || OTP_STAT(path, &st) != 0) {
         return EX_INPUT;
     }
     *out = (long long)st.st_size;

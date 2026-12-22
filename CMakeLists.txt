@@ -12,6 +12,11 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(BUILD_TESTING "Build unit and end-to-end tests" ON)
 
+if(MSVC)
+    # C99 code using CRT names (fopen, strerror, ...); silence /W4 C4996.
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+endif()
+
 add_library(otp_core STATIC
     src/otp.c
     src/rng.c
