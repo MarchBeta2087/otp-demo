@@ -115,11 +115,13 @@ Guarantees enforced by the code:
   ACL grants access only to you** (right-click → Properties → Security, or
   `icacls`).
 - **Empty files** round-trip (empty key, empty cipher).
-- **Path caveats**: names are passed to the narrow C runtime — on Windows
-  that means the active ANSI code page, and the staging suffix must fit
-  the platform limit (full path ≤ 260 chars unless long paths are enabled;
-  basename ≤ 255 on POSIX); oversized or unsupported names fail closed
-  with a non-zero exit and leave no partial outputs.
+- **Path caveats**: the shipped Windows executable embeds a UTF-8
+  `activeCodePage` manifest, so UTF-8 file names work end to end on
+  Windows 10 1903+ (on older systems the active ANSI code page applies).
+  The staging suffix must still fit the platform limit (full path
+  ≤ 260 chars unless long paths are enabled; basename ≤ 255 on POSIX);
+  oversized or unsupported names fail closed with a non-zero exit and
+  leave no partial outputs.
 
 ### Exit codes
 
@@ -180,8 +182,10 @@ docs/       需求分析.md — requirements & acceptance criteria
             review/ — full-repo audit report (2026-12)
             cases/ — fictional case studies (CC0-1.0)
 .github/    CI workflow (matrix build/test, tagged releases)
+win32/      application manifest (UTF-8 code page) + resource script
 CMakeLists.txt
 CHANGELOG.md
+REUSE.toml / AUTHORS.md
 ```
 
 ## License & AGPL compliance

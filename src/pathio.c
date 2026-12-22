@@ -266,7 +266,7 @@ static int otp_apply_owner_only_dacl(const char *path)
     if (ConvertStringSecurityDescriptorToSecurityDescriptorA(
             "D:P(A;;GA;;;OW)", SDDL_REVISION_1, &sd, NULL)) {
         ok = SetFileSecurityA(path, DACL_SECURITY_INFORMATION, sd) != 0;
-        LocalFree(sd);
+        (void)LocalFree(sd);
     }
     return ok;
 }

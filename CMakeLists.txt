@@ -63,6 +63,47 @@ target_link_libraries(otp-demo PRIVATE otp_core)
 target_compile_definitions(otp-demo PRIVATE
     OTP_VERSION="${PROJECT_VERSION}")
 
+# Embed win32/app.manifest (activeCodePage UTF-8 among other things) so
+# non-ASCII file names work through the narrow CRT on Windows 10 1903+.
+if(WIN32)
+    if(MSVC)
+        target_link_options(otp-demo PRIVATE
+            "/MANIFEST:EMBED"
+            "/MANIFESTINPUT:${CMAKE_CURRENT_SOURCE_DIR}/win32/app.manifest")
+    else()
+        enable_language(RC)
+        if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+            # The mingw-w64 GCC link spec auto-injects default-manifest.o
+            # (Common-Controls); adding our own resource alongside it makes
+            # ld emit ".rsrc merge failure: multiple non-default manifests"
+            # (a warning here, possibly fatal in other binutils). Compile our
+            # app.rc to an object NAMED default-manifest.o and prepend its
+            # directory with -B: the spec's if-exists() then resolves to ours
+            # and the toolchain default never enters the link. Verified
+            # warning-free with winlibs gcc.
+            set(_mf_dir "${CMAKE_CURRENT_BINARY_DIR}/manifest-obj")
+            add_custom_command(
+                OUTPUT "${_mf_dir}/default-manifest.o"
+                COMMAND ${CMAKE_COMMAND} -E make_directory "${_mf_dir}"
+                COMMAND ${CMAKE_RC_COMPILER}
+                        -I "${CMAKE_CURRENT_SOURCE_DIR}/win32"
+                        -i "${CMAKE_CURRENT_SOURCE_DIR}/win32/app.rc"
+                        -o "${_mf_dir}/default-manifest.o"
+                DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/win32/app.rc"
+                        "${CMAKE_CURRENT_SOURCE_DIR}/win32/app.manifest")
+            add_custom_target(otp-demo-manifest
+                DEPENDS "${_mf_dir}/default-manifest.o")
+            add_dependencies(otp-demo otp-demo-manifest)
+            target_link_options(otp-demo PRIVATE "-B${_mf_dir}")
+        else()
+            # Clang (llvm or mingw builds) does not auto-inject a default
+            # manifest: add app.rc as a plain source (CMake compiles it with
+            # the configured RC tool).
+            target_sources(otp-demo PRIVATE win32/app.rc)
+        endif()
+    endif()
+endif()
+
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(otp_core PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(otp-demo PRIVATE -Wall -Wextra -Wpedantic)

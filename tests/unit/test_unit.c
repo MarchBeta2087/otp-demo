@@ -146,9 +146,9 @@ static int count_tmp_files(void)
 {
 #ifdef _WIN32
     struct _finddata_t fd;
-    long h = _findfirst("*.otp-tmp", &fd);
+    intptr_t h = _findfirst("*.otp-tmp", &fd);
     int n = 0;
-    if (h == -1L) {
+    if (h == (intptr_t)-1) {
         return 0;
     }
     do {
