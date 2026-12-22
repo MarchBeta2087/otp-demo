@@ -1,0 +1,28 @@
+# REUSE.toml - machine-readable license metadata (https://reuse.software)
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 MarchBeta2087 <https://github.com/MarchBeta2087>
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 MarchBeta2087 <https://github.com/MarchBeta2087>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = "docs/cases/**.md"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 MarchBeta2087 <https://github.com/MarchBeta2087>"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["LICENSE", "docs/cases/LICENSE-CC0.txt"]
+precedence = "closest"
+SPDX-FileCopyrightText = "The respective license authors"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = [".gitignore"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 MarchBeta2087 <https://github.com/MarchBeta2087>"
+SPDX-License-Identifier = "CC0-1.0"

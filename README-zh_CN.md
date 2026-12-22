@@ -100,9 +100,10 @@ otp-demo: NOTE: the key file was used once; destroy it now.
   （FAT/exFAT）只能告警并退回继承目录 ACL：**仍请把密钥文件放在仅授权给
   自己的目录**（右键 → 属性 → 安全，或 `icacls`）；
 - **空文件**支持往返（空密钥、空密文）。
-- **路径限制**：路径以窄字符 C 运行时传入——Windows 上即当前 ANSI 代码页，
-  且暂存后缀须容纳在平台上限内（未启用长路径时全路径 ≤260 字符；POSIX
-  单段文件名 ≤255 字节）；超限或不支持的名字会**安全失败**（非零退出码，
+- **路径限制**：发布的 Windows 可执行文件内嵌 UTF-8 `activeCodePage` manifest，
+  因此在 Windows 10 1903+ 上 UTF-8 文件名可端到端使用（更早系统仍按当前 ANSI
+  代码页）。暂存后缀须容纳在平台上限内（未启用长路径时全路径 ≤260 字符；
+  POSIX 单段文件名 ≤255 字节）；超限或不支持的名字会**安全失败**（非零退出码，
   不留半成品）。
 
 ### 退出码
@@ -158,8 +159,10 @@ docs/       需求分析.md ——需求与验收标准
             review/ ——2026-12 全仓审查报告
             cases/ ——虚构案例集（CC0-1.0）
 .github/    CI 工作流（矩阵构建测试，tag 触发 Release）
+win32/      应用 manifest（UTF-8 代码页）与资源脚本
 CMakeLists.txt
 CHANGELOG.md ——双语版本发布记录
+REUSE.toml / AUTHORS.md ——机器可读许可分区、作者与贡献授权
 ```
 
 ## 许可证与 AGPL 合规
