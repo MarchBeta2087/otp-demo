@@ -270,12 +270,12 @@ static void test_paths_same(void)
 #else
     CHECK(otp_paths_same(p, q) == 0);
     { /* hardlink identity: same inode via different names */
-        char link[OTP_PATH_MAX];
-        jp(link, sizeof(link), "same1-link.bin");
-        remove(link);
-        if (link(p, link) == 0) {
-            CHECK(otp_paths_same(p, link) == 1);
-            remove(link);
+        char lnk[OTP_PATH_MAX];
+        jp(lnk, sizeof(lnk), "same1-link.bin");
+        remove(lnk);
+        if (link(p, lnk) == 0) {
+            CHECK(otp_paths_same(p, lnk) == 1);
+            remove(lnk);
         }
     }
 #endif

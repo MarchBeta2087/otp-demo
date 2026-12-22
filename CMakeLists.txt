@@ -24,6 +24,13 @@ add_library(otp_core STATIC
 )
 target_include_directories(otp_core PUBLIC src)
 
+if(NOT WIN32)
+    # With -std=c99 (extensions off) glibc hides POSIX prototypes
+    # (realpath, fdopen, open, getpid, umask, ...) behind feature-test
+    # macros; request the 2008 POSIX baseline.
+    target_compile_definitions(otp_core PRIVATE _POSIX_C_SOURCE=200809L)
+endif()
+
 if(WIN32)
     target_link_libraries(otp_core PUBLIC bcrypt)
 endif()
@@ -46,6 +53,10 @@ if(BUILD_TESTING)
 
     add_executable(otp_unit_tests tests/unit/test_unit.c)
     target_link_libraries(otp_unit_tests PRIVATE otp_core)
+    if(NOT WIN32)
+        target_compile_definitions(otp_unit_tests
+            PRIVATE _POSIX_C_SOURCE=200809L _XOPEN_SOURCE=700)
+    endif()
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(otp_unit_tests PRIVATE -Wall -Wextra)
     endif()
